@@ -7,4 +7,9 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
+    <style name="cbDescriptionNewAlarm">
+        <item name="android:textSize">13sp</item>
+        <item name="android:layout_gravity">center</item>
+    </style>
+
 </resources>

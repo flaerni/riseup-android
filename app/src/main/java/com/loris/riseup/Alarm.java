@@ -19,73 +19,26 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     private boolean isActive; // if true Alarm is active as an reoccuring event
     private static volatile boolean notStopped = true; // referring to one WakeUpCall, set false to interrupt execution of lights & Sound
 
-
     private String id;
     private String time;
     private int[] weekdays = new int[7];
     private String wakeUpSong;
     transient Runtime rt;
+    transient boolean rtActive = false;
 
-    public boolean isActive() {
-        return isActive;
-    }
-
-    public void setActive(boolean active) {
-        isActive = active;
-    }
-
-
-    public boolean isNotStopped() {
-        return notStopped;
-    }
-
-    public void setNotStopped(boolean notStopped) {
-        this.notStopped = notStopped;
-    }
 
     public Alarm() {
     }
 
     public Alarm(String wakeUpTime, int[] weekdays, String wakeUpSong, boolean isActive, String id) {
-        System.out.println("alarm created");
         this.id = id;
         this.isActive = isActive;
         this.time = wakeUpTime;
         this.weekdays = weekdays;
         this.wakeUpSong = wakeUpSong;
+        System.out.println("alarm created");
     }
 
-    public int[] getWeekdays() {
-        return weekdays;
-    }
-
-    public void setWeekdays(int[] weekdays) {
-        this.weekdays = weekdays;
-    }
-
-    public String getWakeUpSong() {
-        return wakeUpSong;
-    }
-
-    public void setWakeUpSong(String wakeUpSong) {
-        this.wakeUpSong = wakeUpSong;
-    }
-
-    public String getTime() {
-        return time;
-    }
-
-    public void setTime(String id) {
-        this.time = time;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
 
     @Override
     public void execute(JobExecutionContext jobExecutionContext) throws JobExecutionException {
@@ -98,7 +51,11 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         int g = 0; // pin 17
         int b = 0; // Pin 24
         try {
-            rt = Runtime.getRuntime();
+            if (!rtActive) {
+                rt = Runtime.getRuntime();
+                Process pr = rt.exec("sudo pigpiod");
+                rtActive = true;
+            }
             Process pr = rt.exec("pigs p 22 " + r);
             pr = rt.exec("pigs p 24 " + b);
             pr = rt.exec("pigs p 17 " + g);
@@ -125,18 +82,6 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         return;
     }
 
-    @Override
-    public String toString() {
-        return "Alarm time: " + time.substring(0, 2) + ":" + time.substring(2, 4) + " | Weekdays: " + getWeekdays(weekdays) + " | Song: " + wakeUpSong;
-    }
-
-
-    @Override
-    public int compareTo(Alarm o) {
-        if (o.time.equals(this.time) && o.isActive == this.isActive && Arrays.equals(o.weekdays, this.weekdays) || this.id.equals(o.getId()))
-            return 0;
-        else return -1;
-    }
 
     private String getWeekdays(int[] daysArray) {
         String ret = "";
@@ -175,4 +120,67 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         }
 
     }
+
+    public boolean isActive() {
+        return isActive;
+    }
+
+    public void setActive(boolean active) {
+        isActive = active;
+    }
+
+
+    public boolean isNotStopped() {
+        return notStopped;
+    }
+
+    public void setNotStopped(boolean notStopped) {
+        this.notStopped = notStopped;
+    }
+
+    public int[] getWeekdays() {
+        return weekdays;
+    }
+
+    public void setWeekdays(int[] weekdays) {
+        this.weekdays = weekdays;
+    }
+
+    public String getWakeUpSong() {
+        return wakeUpSong;
+    }
+
+    public void setWakeUpSong(String wakeUpSong) {
+        this.wakeUpSong = wakeUpSong;
+    }
+
+    public String getTime() {
+        return time;
+    }
+
+    public void setTime(String id) {
+        this.time = time;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    @Override
+    public String toString() {
+        return "Alarm time: " + time.substring(0, 2) + ":" + time.substring(2, 4) + " | Weekdays: " + getWeekdays(weekdays) + " | Song: " + wakeUpSong;
+    }
+
+
+    @Override
+    public int compareTo(Alarm o) {
+        if (o.time.equals(this.time) && o.isActive == this.isActive && Arrays.equals(o.weekdays, this.weekdays) || this.id.equals(o.getId()))
+            return 0;
+        else return -1;
+    }
+
 }

@@ -18,86 +18,156 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:padding="10dp"
+        android:padding="5dp"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toBottomOf="@id/timePicker">
 
-        <TextView
-            android:id="@+id/lblMonday"
+        <LinearLayout
+            android:id="@+id/moLlBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Mo:" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
 
-        <CheckBox
-            android:id="@+id/cbMonday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            <TextView
+                android:id="@+id/lblMonday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mo" />
 
-        <TextView
-            android:id="@+id/lblTuesday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Di:" />
+            <CheckBox
+                android:id="@+id/cbMonday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
-        <CheckBox
-            android:id="@+id/cbTuesday"
+        <LinearLayout
+            android:id="@+id/tuLlBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="@id/moLlBox"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
 
-        <TextView
-            android:id="@+id/lblWednesday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Mi:" />
+            <TextView
+                android:id="@+id/lblTuesday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Di" />
 
-        <CheckBox
-            android:id="@+id/cbWednesday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            <CheckBox
+                android:id="@+id/cbTuesday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/lblThursday"
+        <LinearLayout
+            android:id="@+id/weLlBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Do:" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="@id/tuLlBox"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
 
-        <CheckBox
-            android:id="@+id/cbThursday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            <TextView
+                android:id="@+id/lblWednesday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mi" />
 
-        <TextView
-            android:id="@+id/lblFriday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Fr:" />
+            <CheckBox
+                android:id="@+id/cbWednesday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
-        <CheckBox
-            android:id="@+id/cbFriday"
+        <LinearLayout
+            android:id="@+id/thLlBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="@id/weLlBox"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
 
-        <TextView
-            android:id="@+id/lblSaturday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sa:" />
+            <TextView
+                android:id="@+id/lblThursday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Do" />
 
-        <CheckBox
-            android:id="@+id/cbSaturday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            <CheckBox
+                android:id="@+id/cbThursday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/lblSunday"
+        <LinearLayout
+            android:id="@+id/frLlBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Su:" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="@id/thLlBox"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
 
-        <CheckBox
-            android:id="@+id/cbSunday"
+            <TextView
+                android:id="@+id/lblFriday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Fr" />
+
+            <CheckBox
+                android:id="@+id/cbFriday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/saLlBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="@id/frLlBox"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
+
+            <TextView
+                android:id="@+id/lblSaturday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Sa" />
+
+            <CheckBox
+                android:id="@+id/cbSaturday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/suLlBox"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            app:layout_constraintLeft_toLeftOf="@id/saLlBox"
+            app:layout_constraintTop_toTopOf="@id/repBoxes">
+
+            <TextView
+                android:id="@+id/lblSunday"
+                style="@style/cbDescriptionNewAlarm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Su" />
+
+            <CheckBox
+                android:id="@+id/cbSunday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
     </LinearLayout>
 
     <Button
