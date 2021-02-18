@@ -29,12 +29,13 @@ public class AlarmCenter extends AppCompatActivity {
     public static int currentHours;
     public static int currentMinutes;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.alarm_center);
         addAlarmBtn = findViewById(R.id.addAlarm);
-        addAlarmBtn.setBackgroundResource(R.drawable.add_btn_background);
+        addAlarmBtn.setImageResource(R.drawable.add_btn_background);
         alarmList = findViewById(R.id.alarmList);
         alarms = new ArrayList<>();
         adapter = new AlarmAdapter(this, alarms, new BtnClickListener() {
