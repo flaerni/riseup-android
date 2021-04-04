@@ -1,6 +1,5 @@
 package com.loris.riseup;
 
-import android.app.DialogFragment;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -10,6 +9,7 @@ import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.FragmentManager;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -19,15 +19,17 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Date;
 
-public class AlarmCenter extends AppCompatActivity {
+public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragment.TimePickerListener {
     static final int Port = 3334;
-    static String ServerIP = "192.168.0.13";
+    static String ServerIP = "192.168.0.13"; // Raspi is 0.16
     private volatile static ArrayList<Alarm> alarms = new ArrayList<>();
     ImageButton addAlarmBtn;
+    ImageButton testStuff;
     ListView alarmList;
     static AlarmAdapter adapter;
     public static int currentHours;
     public static int currentMinutes;
+    public static int[] weekdays = new int[]{1, 1, 1, 1, 1, 1, 1};
 
 
     @Override
@@ -36,16 +38,49 @@ public class AlarmCenter extends AppCompatActivity {
         setContentView(R.layout.alarm_center);
         addAlarmBtn = findViewById(R.id.addAlarm);
         addAlarmBtn.setImageResource(R.drawable.add_btn_background);
+        testStuff = findViewById(R.id.testStuff);
+        testStuff.setImageResource(R.drawable.light_show);
         alarmList = findViewById(R.id.alarmList);
         alarms = new ArrayList<>();
-        adapter = new AlarmAdapter(this, alarms, new BtnClickListener() {
+        adapter = new AlarmAdapter(this, alarms, new ListAdapterBtnClickListener() {
 
             //OnToggleButton after int position for which line
             @Override
             public void onBtnClick(int position) {
-                // TODO Auto-generated method stub
+                Alarm a = alarms.get(position);
+                System.out.println("**Time of alarm modified: " + a.getTime());
+                if (a.isActive()) a.setActive(false);
+                else a.setActive(true);
 
-                // Call your function which creates and shows the dialog here
+                Thread thread = new Thread() {
+                    @Override
+                    public void run() {
+                        try {
+                            Socket s = new Socket(ServerIP, Port);
+                            ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+                            ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+                            oos.writeObject(new Integer(2));
+                            System.out.println("NumSent");
+                            oos.writeObject(a);
+
+                            try {
+                                Thread.sleep(500);
+                            } catch (InterruptedException e) {
+                                e.printStackTrace();
+                            }
+
+                            s.close();
+                            getCurrentAlarmsAndUpdateView();
+                            System.out.println("NowJoin");
+
+                            this.join();
+                        } catch (IOException | InterruptedException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                };
+
+                thread.start();
             }
 
         });
@@ -71,6 +106,7 @@ public class AlarmCenter extends AppCompatActivity {
             @Override
             public void run() {
                 try {
+                    alarms.clear();
                     Socket s = new Socket(ServerIP, Port);
                     ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
                     ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
@@ -78,33 +114,15 @@ public class AlarmCenter extends AppCompatActivity {
                     int numAlarms = (Integer) ois.readObject();
                     for (int i = 0; i < numAlarms; i++) {
                         Alarm a = (Alarm) ois.readObject();
-                        if (alarms.isEmpty()) {
-                            alarms.add(a);
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    adapter.notifyDataSetChanged();
-                                }
-                            });
-                        } else {
-                            boolean checkDoubles = true;
-                            for (Alarm ck : alarms) {
-                                if (ck.compareTo(a) == 0) checkDoubles = false;
-                            }
-                            if (checkDoubles)
-                                alarms.add(a);
-                            runOnUiThread(new Runnable() {
-
-                                @Override
-                                public void run() {
-                                    adapter.notifyDataSetChanged();
-                                }
-                            });
-
-                        }
+                        alarms.add(a);
                     }
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            adapter.notifyDataSetChanged();
+                        }
+                    });
                     Log.d("*******RECEIVED:", alarms.toString());
-
                     s.close();
                     this.join();
                 } catch (UnknownHostException e) {
@@ -128,10 +146,9 @@ public class AlarmCenter extends AppCompatActivity {
 
     public void btnAddAlarm(View view) {
 
-
-
-        DialogFragment newFragment = new AlarmCreatorFragment();
-        newFragment.show(getFragmentManager(), "timePicker");
+        FragmentManager fm = getSupportFragmentManager();
+        AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("Some Title");
+        alarmCreatorFragment.show(fm, "fragment_alarm_creator");
 
      /*   int hour = 0;
         int min = 0;
@@ -147,7 +164,7 @@ public class AlarmCenter extends AppCompatActivity {
     }
 
 
-    public void newAlarm(int hour, int minutes, final boolean isActive) {
+    public void newAlarm(int hour, int minutes, final boolean isActive, int[] weekdays) {
         System.out.println("entryNewAlarm");
 
         String timestring = "";
@@ -189,5 +206,42 @@ public class AlarmCenter extends AppCompatActivity {
         thread.start();
 
     }
+
+
+    public void showOff(View view) {
+        Thread thread = new Thread() {
+            @Override
+            public void run() {
+                try {
+                    Socket s = new Socket(ServerIP, Port);
+                    ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+                    oos.writeObject(new Integer(3));
+                    System.out.println("NumSent");
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+
+                    s.close();
+                    System.out.println("NowJoin");
+
+                    this.join();
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+
+        thread.start();
+
+    }
+
+    @Override
+    public void onSaveBtnClick(int hours, int minutes, int[] weekdays) {
+        newAlarm(hours, minutes, true, weekdays);
+
+    }
 }
+
 

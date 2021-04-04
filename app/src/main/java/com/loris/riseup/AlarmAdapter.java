@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 public class AlarmAdapter extends ArrayAdapter<Alarm> {
-    private BtnClickListener mClickListener = null;
+    private ListAdapterBtnClickListener mClickListener = null;
 
-    public AlarmAdapter(Context context, ArrayList<Alarm> alarms, BtnClickListener listener) {
+    public AlarmAdapter(Context context, ArrayList<Alarm> alarms, ListAdapterBtnClickListener listener) {
 
         super(context, 0, alarms);
         mClickListener = listener;

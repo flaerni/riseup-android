@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.Random;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -19,12 +20,12 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     private boolean isActive; // if true Alarm is active as an reoccuring event
     private static volatile boolean notStopped = true; // referring to one WakeUpCall, set false to interrupt execution of lights & Sound
 
-    private String id;
+    private String id; //generated from currenttime
     private String time;
     private int[] weekdays = new int[7];
     private String wakeUpSong;
-    transient Runtime rt;
-    transient boolean rtActive = false;
+    transient static Runtime rt;
+    transient static boolean rtActive = false;
 
 
     public Alarm() {
@@ -170,9 +171,60 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         this.id = id;
     }
 
+
+    public static void showOffLights() {
+        int r = 0; // pin 22
+        int g = 0; // pin 17
+        int b = 0; // Pin 24
+        try {
+            if (!rtActive) {
+                rt = Runtime.getRuntime();
+                Process pr = rt.exec("sudo pigpiod");
+                rtActive = true;
+            }
+            Process pr = rt.exec("pigs p 22 " + r);
+            pr = rt.exec("pigs p 24 " + b);
+            pr = rt.exec("pigs p 17 " + g);
+            Random rand = new Random();
+            for (int i = 0; i <= 30; i++) {
+                // following color change sequence temporary  for testing
+                if (notStopped) {
+                    r = rand.nextInt(256);
+                    g = rand.nextInt(256);
+                    b = rand.nextInt(256);
+                    if (notStopped) {
+                        pr = rt.exec("pigs p 22 " + r);
+                        pr = rt.exec("pigs p 24 " + b);
+                        pr = rt.exec("pigs p 17 " + g);
+                    } else {
+                        pr = rt.exec("pigs p 22 0");
+                        pr = rt.exec("pigs p 24 0");
+                        pr = rt.exec("pigs p 17 0");
+                        pr.destroy();
+                        return;
+                    }
+                    Thread.sleep(500);
+                } else {
+                    pr = rt.exec("pigs p 22 0");
+                    pr = rt.exec("pigs p 24 0");
+                    pr = rt.exec("pigs p 17 0");
+                    pr.destroy();
+                    return;
+                }
+            }
+            pr.destroy();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        return;
+    }
+
+
     @Override
     public String toString() {
-        return "Alarm time: " + time.substring(0, 2) + ":" + time.substring(2, 4) + " | Weekdays: " + getWeekdays(weekdays) + " | Song: " + wakeUpSong;
+        return "Alarm time: " + time.substring(0, 2) + ":" + time.substring(2, 4) + " | Weekdays: " + getWeekdays(weekdays) + " | Song: " + wakeUpSong + " | Active: " + isActive + " | ID: " + id;
     }
 
 
@@ -180,7 +232,17 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     public int compareTo(Alarm o) {
         if (o.time.equals(this.time) && o.isActive == this.isActive && Arrays.equals(o.weekdays, this.weekdays) || this.id.equals(o.getId()))
             return 0;
+        else if (Integer.parseInt(this.time) >= Integer.parseInt(o.time)) return 1;
         else return -1;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o instanceof Alarm) {
+            Alarm a = (Alarm) o;
+            if (a.getId().equals(this.id)) return true;
+        }
+        return false;
     }
 
 }

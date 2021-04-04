@@ -1,5 +1,5 @@
 package com.loris.riseup;
 
-public interface BtnClickListener {
+public interface ListAdapterBtnClickListener {
     public abstract void onBtnClick(int position);
 }
