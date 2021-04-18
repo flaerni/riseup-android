@@ -15,11 +15,9 @@ import java.util.concurrent.TimeUnit;
 
 public class Alarm implements Serializable, Job, Comparable<Alarm> {
     private static final long serialVersionUID = 8753411015449880556L;
-
     private final int snoozeTimeInMinutes = 10;
     private boolean isActive; // if true Alarm is active as an reoccuring event
     private static volatile boolean notStopped = true; // referring to one WakeUpCall, set false to interrupt execution of lights & Sound
-
     private String id; //generated from currenttime
     private String time;
     private int[] weekdays = new int[7];
@@ -48,38 +46,66 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     }
 
     private void doSunrise() {
-        int r = 0; // pin 22
-        int g = 0; // pin 17
+        int r = 1; // pin 17
+        int g = 0; // pin 22
         int b = 0; // Pin 24
+
+
         try {
             if (!rtActive) {
                 rt = Runtime.getRuntime();
                 Process pr = rt.exec("sudo pigpiod");
                 rtActive = true;
             }
-            Process pr = rt.exec("pigs p 22 " + r);
-            pr = rt.exec("pigs p 24 " + b);
-            pr = rt.exec("pigs p 17 " + g);
+            rt.exec("pigs p 22 " + g);
+            rt.exec("pigs p 24 " + b);
+            rt.exec("pigs p 17 " + r);
 
-            for (int i = 0; i <= 10; i++) {
-                // following color change sequence temporary  for testing
+            /*
+             Start at low red, bring blue up
+             Should end at around r=255, g=30, b=120
+            */
+
+            for (int i = 0; i <= 61; i++) {
                 if (notStopped) {
-                    r += 25;
-                    b += 25;
-                    g += 25;
+                    if (i <= 15) {
+                        if (i % 2 == 0) r += 1;
+                    } else if (i <= 30) {
+                        if (i % 2 == 0) b += 1;
+                        if (i % 3 == 0) r += 1;
+                    } else if (i <= 45) {
+                        r += 10;
+                        b += 3;
+                    } else if (i<=60){
+                        g += 2;
+                        r += 9;
+                        b += 5;
+                    }
+                    else if (i==61){
+                        Thread.sleep(1800000);
+                    }
+
                     if (notStopped) {
-                        pr = rt.exec("pigs p 22 " + r);
-                        pr = rt.exec("pigs p 24 " + b);
-                        pr = rt.exec("pigs p 17 " + g);
-                    } else return;
-                    Thread.sleep(2000);
-                } else return;
+                        rt.exec("pigs p 22 " + g);
+                        rt.exec("pigs p 24 " + b);
+                        rt.exec("pigs p 17 " + r);
+                    } else {
+                        stopLights();
+                        return;
+                    }
+                    Thread.sleep(5000);
+                } else {
+                    stopLights();
+                    return;
+                }
             }
+            stopLights();
         } catch (IOException e) {
             e.printStackTrace();
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
+
         return;
     }
 
@@ -114,9 +140,12 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     public void stopRinging() {
         notStopped = false;
         try {
+            stopLights();
             Thread.sleep(5000);
             notStopped = true;
         } catch (InterruptedException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
             e.printStackTrace();
         }
 
@@ -171,10 +200,9 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         this.id = id;
     }
 
-
     public static void showOffLights() {
-        int r = 0; // pin 22
-        int g = 0; // pin 17
+        int r = 0; // pin 17
+        int g = 0; // pin 22
         int b = 0; // Pin 24
         try {
             if (!rtActive) {
@@ -182,9 +210,9 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
                 Process pr = rt.exec("sudo pigpiod");
                 rtActive = true;
             }
-            Process pr = rt.exec("pigs p 22 " + r);
-            pr = rt.exec("pigs p 24 " + b);
-            pr = rt.exec("pigs p 17 " + g);
+            rt.exec("pigs p 22 " + g);
+            rt.exec("pigs p 24 " + b);
+            rt.exec("pigs p 17 " + r);
             Random rand = new Random();
             for (int i = 0; i <= 30; i++) {
                 // following color change sequence temporary  for testing
@@ -193,26 +221,21 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
                     g = rand.nextInt(256);
                     b = rand.nextInt(256);
                     if (notStopped) {
-                        pr = rt.exec("pigs p 22 " + r);
-                        pr = rt.exec("pigs p 24 " + b);
-                        pr = rt.exec("pigs p 17 " + g);
+                        rt.exec("pigs p 22 " + g);
+                        rt.exec("pigs p 24 " + b);
+                        rt.exec("pigs p 17 " + r);
                     } else {
-                        pr = rt.exec("pigs p 22 0");
-                        pr = rt.exec("pigs p 24 0");
-                        pr = rt.exec("pigs p 17 0");
-                        pr.destroy();
+                        stopLights();
                         return;
                     }
                     Thread.sleep(500);
                 } else {
-                    pr = rt.exec("pigs p 22 0");
-                    pr = rt.exec("pigs p 24 0");
-                    pr = rt.exec("pigs p 17 0");
-                    pr.destroy();
-                    return;
+                    stopLights();
                 }
             }
-            pr.destroy();
+            rt.exec("pigs p 22 0");
+            rt.exec("pigs p 24 0");
+            rt.exec("pigs p 17 0");
         } catch (IOException e) {
             e.printStackTrace();
         } catch (InterruptedException e) {
@@ -221,6 +244,12 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         return;
     }
 
+    public static void stopLights() throws IOException, InterruptedException {
+        rt.exec("pigs p 24 0");
+        rt.exec("pigs p 17 0");
+        rt.exec("pigs p 22 0");
+        return;
+    }
 
     @Override
     public String toString() {
@@ -240,9 +269,10 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     public boolean equals(Object o) {
         if (o instanceof Alarm) {
             Alarm a = (Alarm) o;
-            if (a.getId().equals(this.id)) return true;
+            if (a.getId().equals(this.id)) {
+                return true;
+            }
         }
         return false;
     }
-
 }

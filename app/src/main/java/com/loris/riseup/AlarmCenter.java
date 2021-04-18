@@ -1,5 +1,10 @@
 package com.loris.riseup;
 
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -9,6 +14,8 @@ import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.fragment.app.FragmentManager;
 
 import java.io.IOException;
@@ -21,7 +28,7 @@ import java.util.Date;
 
 public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragment.TimePickerListener {
     static final int Port = 3334;
-    static String ServerIP = "192.168.0.13"; // Raspi is 0.16
+    static String ServerIP = "192.168.0.16"; // Raspi is 0.16
     private volatile static ArrayList<Alarm> alarms = new ArrayList<>();
     ImageButton addAlarmBtn;
     ImageButton testStuff;
@@ -31,11 +38,14 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     public static int currentMinutes;
     public static int[] weekdays = new int[]{1, 1, 1, 1, 1, 1, 1};
 
+    private NotificationManagerCompat notificationManagerCompat;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.alarm_center);
+        notificationManagerCompat = NotificationManagerCompat.from(this);
         addAlarmBtn = findViewById(R.id.addAlarm);
         addAlarmBtn.setImageResource(R.drawable.add_btn_background);
         testStuff = findViewById(R.id.testStuff);
@@ -96,8 +106,13 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
 
     @Override
     protected void onStart() {
-
         super.onStart();
+        getCurrentAlarmsAndUpdateView();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         getCurrentAlarmsAndUpdateView();
     }
 
@@ -235,6 +250,23 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
 
         thread.start();
 
+        Intent activityIntent = new Intent(this, AlarmCenter.class);
+        PendingIntent contentIntent = PendingIntent.getActivity(this, 0, activityIntent, 0);
+
+        Intent snoozeIntent = new Intent(this, NotificationReceiver.class);
+        PendingIntent actionIntent = PendingIntent.getBroadcast(this, 0, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+
+        Notification notification = new NotificationCompat.Builder(this, RiseUpCall.CHANNEL_1_ID)
+                .setSmallIcon(R.drawable.notification_vector)
+                .setContentTitle("Currently, the Sun is rising")
+                .setContentText("Click button below to stop it :)")
+                .setColor(Color.GREEN)
+                .setPriority(NotificationManager.IMPORTANCE_HIGH)
+                .setContentIntent(contentIntent)
+                .setAutoCancel(true)
+                .addAction(R.mipmap.ic_launcher, "Turn Lights Off", actionIntent)
+                .build();
+        notificationManagerCompat.notify(1, notification);
     }
 
     @Override
