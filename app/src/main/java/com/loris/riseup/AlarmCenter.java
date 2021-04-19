@@ -104,11 +104,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     }
 
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        getCurrentAlarmsAndUpdateView();
-    }
+
 
     @Override
     protected void onResume() {
