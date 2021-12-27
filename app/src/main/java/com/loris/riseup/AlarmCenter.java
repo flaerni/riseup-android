@@ -8,7 +8,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.AdapterView;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.Toast;
@@ -93,17 +92,26 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                 thread.start();
             }
 
+        }, new ListAdapterTxtClickListener() {
+
+            //onTextField after int position for which line
+            @Override
+            public void onBtnClick(int position) {
+                Alarm a = alarms.get(position);
+                FragmentManager fm = getSupportFragmentManager();
+                AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("Some Title");
+                alarmCreatorFragment.show(fm, "fragment_alarm_creator");
+
+            }
         });
 
         alarmList.setAdapter(adapter);
-        alarmList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-            }
-        });
+//        alarmList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+//            @Override
+//            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+//            }
+//        });
     }
-
-
 
 
     @Override
