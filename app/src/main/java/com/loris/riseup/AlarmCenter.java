@@ -25,7 +25,7 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Date;
 
-public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragment.TimePickerListener {
+public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragment.TimePickerListener, AlarmCreatorFragment.TimePickerChangeListener {
     static final int Port = 3334;
     static String ServerIP = "192.168.0.16"; // Raspi is 0.16
     private volatile static ArrayList<Alarm> alarms = new ArrayList<>();
@@ -100,6 +100,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                 Alarm a = alarms.get(position);
                 FragmentManager fm = getSupportFragmentManager();
                 AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("Some Title");
+                alarmCreatorFragment.setChangeAlarm(a);
                 alarmCreatorFragment.show(fm, "fragment_alarm_creator");
 
             }
@@ -226,6 +227,40 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
 
     }
 
+    public void deleteAlarm(Alarm a) {
+        System.out.println("deleteAlarmActivity");
+
+        Thread thread = new Thread() {
+            @Override
+            public void run() {
+                try {
+                    Socket s = new Socket(ServerIP, Port);
+                    ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+                    ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
+                    oos.writeObject(new Integer(1));
+                    System.out.println("NumSent");
+                    oos.writeObject(a);
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+
+                    s.close();
+                    getCurrentAlarmsAndUpdateView();
+                    System.out.println("NowJoin");
+
+                    this.join();
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+
+        thread.start();
+
+    }
+
 
     public void showOff(View view) {
         Thread thread = new Thread() {
@@ -277,6 +312,11 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     public void onSaveBtnClick(int hours, int minutes, int[] weekdays) {
         newAlarm(hours, minutes, true, weekdays);
 
+    }
+
+    @Override
+    public void onChangeAlarmCase(Alarm a) {
+        deleteAlarm(a);
     }
 }
 

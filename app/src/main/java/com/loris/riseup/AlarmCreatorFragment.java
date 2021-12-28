@@ -15,6 +15,7 @@ import androidx.fragment.app.DialogFragment;
 public class AlarmCreatorFragment extends DialogFragment implements Button.OnClickListener {
     private Button done;
     private Button cancel;
+    private Button delete;
     private TimePicker tp;
     private CheckBox cbMo;
     private CheckBox cbTu;
@@ -23,10 +24,15 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
     private CheckBox cbFr;
     private CheckBox cbSa;
     private CheckBox cbSu;
+    private Alarm alarmInQuestion;
 
 
     public interface TimePickerListener {
         public void onSaveBtnClick(int hours, int minutes, int[] weekdays);
+    }
+
+    public interface TimePickerChangeListener {
+        public void onChangeAlarmCase(Alarm a);
     }
 
     public AlarmCreatorFragment() { // empty constructor needed
@@ -57,6 +63,8 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
 
         done = (Button) view.findViewById(R.id.alarmSaveButton);
         cancel = (Button) view.findViewById(R.id.alarmCancelButton);
+        delete = (Button) view.findViewById(R.id.alarmDeleteButton);
+        delete.setVisibility(View.GONE);
         tp = view.findViewById(R.id.timePicker);
         cbMo = view.findViewById(R.id.cbMonday);
         cbTu = view.findViewById(R.id.cbTuesday);
@@ -65,6 +73,22 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
         cbFr = view.findViewById(R.id.cbFriday);
         cbSa = view.findViewById(R.id.cbSaturday);
         cbSu = view.findViewById(R.id.cbSunday);
+
+        // Fill data if change Alarm
+        if (alarmInQuestion != null) {
+            delete.setVisibility(View.VISIBLE);
+            tp.setHour(Integer.parseInt(alarmInQuestion.getTime().substring(0, 2)));
+            tp.setMinute(Integer.parseInt(alarmInQuestion.getTime().substring(2)));
+            if (alarmInQuestion.getWeekdays()[0] == 1) cbMo.setChecked(true);
+            if (alarmInQuestion.getWeekdays()[1] == 1) cbTu.setChecked(true);
+            if (alarmInQuestion.getWeekdays()[2] == 1) cbWe.setChecked(true);
+            if (alarmInQuestion.getWeekdays()[3] == 1) cbTh.setChecked(true);
+            if (alarmInQuestion.getWeekdays()[4] == 1) cbFr.setChecked(true);
+            if (alarmInQuestion.getWeekdays()[5] == 1) cbSa.setChecked(true);
+            if (alarmInQuestion.getWeekdays()[6] == 1) cbSu.setChecked(true);
+
+
+        }
 
         // Fetch arguments from bundle and set title
 
@@ -78,13 +102,25 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
         done.setOnClickListener(this);
         getDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         cancel.setOnClickListener(this::closeWindow);
-
+        delete.setOnClickListener(this::deleteAlarm);
     }
 
-    public void closeWindow(View v){
-
+    public void closeWindow(View v) {
+        TimePickerListener tpl = (TimePickerListener) getActivity();
+        tpl.onSaveBtnClick(Integer.parseInt(alarmInQuestion.getTime().substring(0, 2)), Integer.parseInt(alarmInQuestion.getTime().substring(2)), alarmInQuestion.getWeekdays());
         dismiss();
         return;
+    }
+
+    public void deleteAlarm(View v) {
+        TimePickerChangeListener tpcl = (TimePickerChangeListener) getActivity();
+        tpcl.onChangeAlarmCase(alarmInQuestion);
+        dismiss();
+        return;
+    }
+
+    public void setChangeAlarm(Alarm a) {
+        this.alarmInQuestion = a;
     }
 
     @Override
@@ -104,6 +140,11 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
         else weekdays[5] = 0;
         if (cbSu.isChecked()) weekdays[6] = 1;
         else weekdays[6] = 0;
+
+        if (alarmInQuestion != null) {
+            TimePickerChangeListener tpcl = (TimePickerChangeListener) getActivity();
+            tpcl.onChangeAlarmCase(alarmInQuestion);
+        }
 
 
         TimePickerListener tpl = (TimePickerListener) getActivity();
