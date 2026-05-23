@@ -67,12 +67,19 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
         delete.setVisibility(View.GONE);
         tp = view.findViewById(R.id.timePicker);
         cbMo = view.findViewById(R.id.cbMonday);
+        cbMo.setChecked(true);
         cbTu = view.findViewById(R.id.cbTuesday);
+        cbTu.setChecked(true);
         cbWe = view.findViewById(R.id.cbWednesday);
+        cbWe.setChecked(true);
         cbTh = view.findViewById(R.id.cbThursday);
+        cbTh.setChecked(true);
         cbFr = view.findViewById(R.id.cbFriday);
+        cbFr.setChecked(true);
         cbSa = view.findViewById(R.id.cbSaturday);
+        cbSa.setChecked(true);
         cbSu = view.findViewById(R.id.cbSunday);
+        cbSu.setChecked(true);
 
         // Fill data if change Alarm
         if (alarmInQuestion != null) {
@@ -80,12 +87,19 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
             tp.setHour(Integer.parseInt(alarmInQuestion.getTime().substring(0, 2)));
             tp.setMinute(Integer.parseInt(alarmInQuestion.getTime().substring(2)));
             if (alarmInQuestion.getWeekdays()[0] == 1) cbMo.setChecked(true);
+            else cbMo.setChecked(false);
             if (alarmInQuestion.getWeekdays()[1] == 1) cbTu.setChecked(true);
+            else cbTu.setChecked(false);
             if (alarmInQuestion.getWeekdays()[2] == 1) cbWe.setChecked(true);
+            else cbWe.setChecked(false);
             if (alarmInQuestion.getWeekdays()[3] == 1) cbTh.setChecked(true);
+            else cbTh.setChecked(false);
             if (alarmInQuestion.getWeekdays()[4] == 1) cbFr.setChecked(true);
+            else cbFr.setChecked(false);
             if (alarmInQuestion.getWeekdays()[5] == 1) cbSa.setChecked(true);
+            else cbSa.setChecked(false);
             if (alarmInQuestion.getWeekdays()[6] == 1) cbSu.setChecked(true);
+            else cbSu.setChecked(false);
 
 
         }
@@ -106,9 +120,7 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
     }
 
     public void closeWindow(View v) {
-        TimePickerListener tpl = (TimePickerListener) getActivity();
-        tpl.onSaveBtnClick(Integer.parseInt(alarmInQuestion.getTime().substring(0, 2)), Integer.parseInt(alarmInQuestion.getTime().substring(2)), alarmInQuestion.getWeekdays());
-        dismiss();
+      dismiss();
         return;
     }
 

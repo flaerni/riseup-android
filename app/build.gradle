@@ -27,19 +27,13 @@ android {
 }
 
 dependencies {
-    implementation fileTree(dir: "libs", include: ["*.jar"])
+    // Quartz JARs only required because Alarm implements Job (server-side concern).
+    implementation fileTree(dir: "${rootProject.projectDir}/libs", include: ["*.jar"])
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/c3p0-0.9.5.2.jar')
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/c3p0-0.9.5.2.jar')
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/log4j-1.2.16.jar')
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/quartz-2.3.0-SNAPSHOT.jar')
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/quartz-jobs-2.3.0-SNAPSHOT.jar')
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/slf4j-api-1.7.7.jar')
-    implementation files('/Users/florianaerni/AndroidStudioProjects/RiseUp2/libs/slf4j-log4j12-1.7.7.jar')
     implementation 'androidx.recyclerview:recyclerview:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
-    testImplementation 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
 

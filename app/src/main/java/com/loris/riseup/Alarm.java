@@ -76,12 +76,11 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
                     } else if (i <= 45) {
                         r += 10;
                         b += 3;
-                    } else if (i<=60){
+                    } else if (i <= 60) {
                         g += 2;
                         r += 9;
                         b += 5;
-                    }
-                    else if (i==61){
+                    } else if (i == 61) {
                         Thread.sleep(1800000);
                     }
 
@@ -120,7 +119,7 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
         if (daysArray[6] == 1) ret += "Sa, ";
         if (daysArray[0] == 1) ret += "So, ";
 
-        ret = ret.substring(0, ret.length() - 2);
+        if (ret != "") ret = ret.substring(0, ret.length() - 2);
         return ret;
     }
 

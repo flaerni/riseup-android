@@ -27,7 +27,7 @@ import java.util.Date;
 
 public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragment.TimePickerListener, AlarmCreatorFragment.TimePickerChangeListener {
     static final int Port = 3334;
-    static String ServerIP = "192.168.0.16"; // Raspi is 0.16
+    static String ServerIP = "192.168.178.67"; // Raspi is 0.16
     private volatile static ArrayList<Alarm> alarms = new ArrayList<>();
     ImageButton addAlarmBtn;
     ImageButton testStuff;
@@ -204,7 +204,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                     ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
                     oos.writeObject(new Integer(4));
                     System.out.println("NumSent");
-                    oos.writeObject(new Alarm(finTimString, new int[]{1, 1, 1, 1, 1, 1, 1}, "Mumford", isActive, Long.toString(new Date().getTime())));
+                    oos.writeObject(new Alarm(finTimString, weekdays, "Mumford", isActive, Long.toString(new Date().getTime())));
 
                     try {
                         Thread.sleep(500);
