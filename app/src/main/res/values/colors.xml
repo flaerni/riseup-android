@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#6200EE</color>
-    <color name="colorPrimaryDark">#3700B3</color>
-    <color name="colorAccent">#03DAC5</color>
+    <!-- Riso print palette: two flat spot inks (magenta + mustard) on paper, black key line. No gradients. -->
+    <color name="ink">#141414</color>
+    <color name="paper">#F3EFE6</color>
+    <color name="paperCard">#FBF8F1</color>
+    <color name="magenta">#B74593</color>
+    <color name="mustard">#FFB703</color>
+    <color name="muted">#8A857A</color>
+    <color name="mist">#D9D3C6</color>
+
+    <!-- Semantic aliases -->
+    <color name="colorBackground">@color/paper</color>
+    <color name="colorSurface">@color/paperCard</color>
+    <color name="colorOnSurface">@color/ink</color>
+    <color name="colorOnSurfaceMuted">@color/muted</color>
+    <color name="colorPrimary">@color/magenta</color>
+    <color name="colorPrimaryDark">@color/ink</color>
+    <color name="colorAccent">@color/magenta</color>
 </resources>

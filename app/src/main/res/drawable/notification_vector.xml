@@ -1,5 +1,14 @@
-<vector android:height="24dp" android:tint="#31FF79"
+<vector android:height="60dp" android:tint="@color/magenta"
     android:viewportHeight="24" android:viewportWidth="24"
-    android:width="24dp" xmlns:android="http://schemas.android.com/apk/res/android">
-    <path android:fillColor="@android:color/white" android:pathData="M4.27,3L3,4.27l9,9v0.28c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4v-1.73L19.73,21 21,19.73 4.27,3zM14,7h4V3h-6v5.18l2,2z"/>
+    android:width="60dp" xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Sun glyph: octagon disc + eight straight rays, so the "sunrise in progress" -->
+    <!-- notification actually reads as a sun rather than the stock flash-off bolt it replaces. -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M16,12 L14.83,9.17 L12,8 L9.17,9.17 L8,12 L9.17,14.83 L12,16 L14.83,14.83 Z" />
+    <path
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M17.5,12 L20.2,12 M15.89,8.11 L17.8,6.2 M12,6.5 L12,3.8 M8.11,8.11 L6.2,6.2 M6.5,12 L3.8,12 M8.11,15.89 L6.2,17.8 M12,17.5 L12,20.2 M15.89,15.89 L17.8,17.8" />
 </vector>

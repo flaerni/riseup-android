@@ -1,31 +1,73 @@
 <resources>
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
+    <!-- RiseUp theme: Riso-print paper world, one committed light look, no action bar. -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="colorControlActivated">@color/magenta</item>
+        <item name="colorControlNormal">@color/ink</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
     </style>
 
-    <style name="cbDescriptionNewAlarm">
-        <item name="android:textSize">13sp</item>
-        <item name="android:layout_gravity">center</item>
+    <!-- Splash reuses the paper look so there's no white flash before the app opens. -->
+    <style name="AppTheme.Splash" parent="AppTheme">
+        <item name="android:windowBackground">@color/paper</item>
     </style>
 
-    <style name="textPartOfAlarmListOverview">
-        <item name="android:layout_gravity">center</item>
+    <!-- Typography: heavy grotesque display, quiet body, magenta uppercase labels. -->
+    <style name="TextAppearance.RiseUp.Display" parent="android:TextAppearance">
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">36sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
 
-    <style name="btnBasic">
-        <item name="android:background">@color/colorPrimary</item>
-        <item name="android:textColor">#ffffff</item>
+    <style name="TextAppearance.RiseUp.HeaderTitle" parent="android:TextAppearance">
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/ink</item>
     </style>
 
-
-    <style name="deleteButton">
-        <item name="android:background">#e33255</item>
-        <item name="android:layout_marginTop">60dp</item>
-        <item name="android:textColor">#ffffff</item>
+    <style name="TextAppearance.RiseUp.Caption" parent="android:TextAppearance">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/magenta</item>
     </style>
 
+    <!-- Buttons: uppercase heavy, high-contrast; the background drawable carries the hard offset shadow. -->
+    <style name="Widget.RiseUp.Button" parent="android:Widget.Material.Button">
+        <item name="android:fontFamily">sans-serif-black</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="Widget.RiseUp.Button.Primary">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">@color/paper</item>
+    </style>
+
+    <style name="Widget.RiseUp.Button.Ghost">
+        <item name="android:background">@drawable/bg_btn_ghost</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="Widget.RiseUp.Button.Destructive">
+        <item name="android:background">@drawable/bg_btn_destructive</item>
+        <item name="android:textColor">@color/paper</item>
+    </style>
 </resources>
