@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">RiseUp</string>
+    <string name="alarm_list_title">Your Alarms</string>
+    <string name="tagline">Flo rocks</string>
+
+    <string name="add_alarm">Add alarm</string>
+    <string name="test_light">Test light</string>
+
+    <string name="repeat_on">Repeat on</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+
+    <string name="day_mon">Mo</string>
+    <string name="day_tue">Tu</string>
+    <string name="day_wed">We</string>
+    <string name="day_thu">Th</string>
+    <string name="day_fri">Fr</string>
+    <string name="day_sat">Sa</string>
+    <string name="day_sun">Su</string>
+
+    <string name="custom_sequence_badge">Custom sequence</string>
+
+    <string name="hue_label">Hue</string>
+    <string name="saturation_label">Saturation</string>
+    <string name="brightness_label">Brightness</string>
+    <string name="customize_sequence">Customize sequence</string>
+    <string name="sequence_editor_title">Light sequence</string>
+    <string name="add_keyframe">Add keyframe</string>
+    <string name="remove_keyframe">Remove keyframe</string>
 </resources>

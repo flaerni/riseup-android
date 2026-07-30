@@ -22,6 +22,7 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
     private String time;
     private int[] weekdays = new int[7];
     private String wakeUpSong;
+    private Sequence sequence;
     transient static Runtime rt;
     transient static boolean rtActive = false;
 
@@ -197,6 +198,14 @@ public class Alarm implements Serializable, Job, Comparable<Alarm> {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    public Sequence getSequence() {
+        return sequence;
+    }
+
+    public void setSequence(Sequence sequence) {
+        this.sequence = sequence;
     }
 
     public static void showOffLights() {

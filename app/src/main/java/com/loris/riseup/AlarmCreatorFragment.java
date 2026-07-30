@@ -16,6 +16,7 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
     private Button done;
     private Button cancel;
     private Button delete;
+    private Button customizeSequence;
     private TimePicker tp;
     private CheckBox cbMo;
     private CheckBox cbTu;
@@ -25,10 +26,11 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
     private CheckBox cbSa;
     private CheckBox cbSu;
     private Alarm alarmInQuestion;
+    private Sequence sequence;
 
 
     public interface TimePickerListener {
-        public void onSaveBtnClick(int hours, int minutes, int[] weekdays);
+        public void onSaveBtnClick(int hours, int minutes, int[] weekdays, Sequence sequence);
     }
 
     public interface TimePickerChangeListener {
@@ -65,6 +67,7 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
         cancel = (Button) view.findViewById(R.id.alarmCancelButton);
         delete = (Button) view.findViewById(R.id.alarmDeleteButton);
         delete.setVisibility(View.GONE);
+        customizeSequence = (Button) view.findViewById(R.id.customizeSequenceButton);
         tp = view.findViewById(R.id.timePicker);
         cbMo = view.findViewById(R.id.cbMonday);
         cbMo.setChecked(true);
@@ -101,7 +104,7 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
             if (alarmInQuestion.getWeekdays()[6] == 1) cbSu.setChecked(true);
             else cbSu.setChecked(false);
 
-
+            sequence = alarmInQuestion.getSequence();
         }
 
         // Fetch arguments from bundle and set title
@@ -117,6 +120,13 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
         getDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         cancel.setOnClickListener(this::closeWindow);
         delete.setOnClickListener(this::deleteAlarm);
+        customizeSequence.setOnClickListener(this::openSequenceEditor);
+    }
+
+    public void openSequenceEditor(View v) {
+        SequenceEditorFragment fragment = SequenceEditorFragment.newInstance(sequence);
+        fragment.setOnSequenceSavedListener(savedSequence -> sequence = savedSequence);
+        fragment.show(getChildFragmentManager(), "fragment_sequence_editor");
     }
 
     public void closeWindow(View v) {
@@ -160,7 +170,7 @@ public class AlarmCreatorFragment extends DialogFragment implements Button.OnCli
 
 
         TimePickerListener tpl = (TimePickerListener) getActivity();
-        tpl.onSaveBtnClick(tp.getHour(), tp.getMinute(), weekdays);
+        tpl.onSaveBtnClick(tp.getHour(), tp.getMinute(), weekdays, sequence);
 
         dismiss();
         return;

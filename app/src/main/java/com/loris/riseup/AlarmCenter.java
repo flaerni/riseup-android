@@ -4,7 +4,6 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -14,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.fragment.app.FragmentManager;
 
@@ -27,7 +27,7 @@ import java.util.Date;
 
 public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragment.TimePickerListener, AlarmCreatorFragment.TimePickerChangeListener {
     static final int Port = 3334;
-    static String ServerIP = "192.168.178.67"; // Raspi is 0.16
+    static String ServerIP = "powrflats.lorisvelos.ch"; // Cyon DNS A record -> home public IP; forward TCP 3334 on the router
     private volatile static ArrayList<Alarm> alarms = new ArrayList<>();
     ImageButton addAlarmBtn;
     ImageButton testStuff;
@@ -39,6 +39,26 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
 
     private NotificationManagerCompat notificationManagerCompat;
 
+    /** Builds the wire time string ("0730") from hour/minute, as expected by the server. */
+    static String formatWireTime(int hour, int minutes) {
+        String timestring = "";
+        if (hour <= 9) timestring += "0";
+        timestring += hour;
+        if (minutes <= 9) timestring += "0";
+        timestring += minutes;
+        return timestring;
+    }
+
+    /** Writes an action code with no payload, e.g. list (0) or test-lights (3). */
+    static void writeAction(ObjectOutputStream oos, int actionCode) throws IOException {
+        oos.writeObject(actionCode);
+    }
+
+    /** Writes an action code followed by its Alarm payload, e.g. toggle (2), delete (1), create (4). */
+    static void writeActionWithAlarm(ObjectOutputStream oos, int actionCode, Alarm alarm) throws IOException {
+        oos.writeObject(actionCode);
+        oos.writeObject(alarm);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,9 +88,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                             Socket s = new Socket(ServerIP, Port);
                             ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
                             ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-                            oos.writeObject(new Integer(2));
-                            System.out.println("NumSent");
-                            oos.writeObject(a);
+                            writeActionWithAlarm(oos, 2, a);
 
                             try {
                                 Thread.sleep(500);
@@ -99,7 +117,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
             public void onBtnClick(int position) {
                 Alarm a = alarms.get(position);
                 FragmentManager fm = getSupportFragmentManager();
-                AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("Some Title");
+                AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("Edit Alarm");
                 alarmCreatorFragment.setChangeAlarm(a);
                 alarmCreatorFragment.show(fm, "fragment_alarm_creator");
 
@@ -130,7 +148,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                     Socket s = new Socket(ServerIP, Port);
                     ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
                     ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-                    oos.writeObject(0);
+                    writeAction(oos, 0);
                     int numAlarms = (Integer) ois.readObject();
                     for (int i = 0; i < numAlarms; i++) {
                         Alarm a = (Alarm) ois.readObject();
@@ -167,7 +185,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     public void btnAddAlarm(View view) {
 
         FragmentManager fm = getSupportFragmentManager();
-        AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("Some Title");
+        AlarmCreatorFragment alarmCreatorFragment = AlarmCreatorFragment.newInstance("New Alarm");
         alarmCreatorFragment.show(fm, "fragment_alarm_creator");
 
      /*   int hour = 0;
@@ -184,15 +202,10 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     }
 
 
-    public void newAlarm(int hour, int minutes, final boolean isActive, int[] weekdays) {
+    public void newAlarm(int hour, int minutes, final boolean isActive, int[] weekdays, final Sequence sequence) {
         System.out.println("entryNewAlarm");
 
-        String timestring = "";
-        if (hour <= 9) timestring += "0";
-        timestring += hour;
-        if (minutes <= 9) timestring += "0";
-        timestring += minutes;
-        final String finTimString = timestring;
+        final String finTimString = formatWireTime(hour, minutes);
 
 
         Thread thread = new Thread() {
@@ -202,9 +215,9 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                     Socket s = new Socket(ServerIP, Port);
                     ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
                     ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-                    oos.writeObject(new Integer(4));
-                    System.out.println("NumSent");
-                    oos.writeObject(new Alarm(finTimString, weekdays, "Mumford", isActive, Long.toString(new Date().getTime())));
+                    Alarm alarm = new Alarm(finTimString, weekdays, "Mumford", isActive, Long.toString(new Date().getTime()));
+                    alarm.setSequence(sequence);
+                    writeActionWithAlarm(oos, 4, alarm);
 
                     try {
                         Thread.sleep(500);
@@ -237,9 +250,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                     Socket s = new Socket(ServerIP, Port);
                     ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
                     ObjectInputStream ois = new ObjectInputStream(s.getInputStream());
-                    oos.writeObject(new Integer(1));
-                    System.out.println("NumSent");
-                    oos.writeObject(a);
+                    writeActionWithAlarm(oos, 1, a);
                     try {
                         Thread.sleep(500);
                     } catch (InterruptedException e) {
@@ -269,8 +280,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                 try {
                     Socket s = new Socket(ServerIP, Port);
                     ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
-                    oos.writeObject(new Integer(3));
-                    System.out.println("NumSent");
+                    writeAction(oos, 3);
                     try {
                         Thread.sleep(500);
                     } catch (InterruptedException e) {
@@ -299,7 +309,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                 .setSmallIcon(R.drawable.notification_vector)
                 .setContentTitle("Currently, the Sun is rising")
                 .setContentText("Click button below to stop it :)")
-                .setColor(Color.GREEN)
+                .setColor(ContextCompat.getColor(this, R.color.magenta))
                 .setPriority(NotificationManager.IMPORTANCE_HIGH)
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true)
@@ -309,8 +319,8 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     }
 
     @Override
-    public void onSaveBtnClick(int hours, int minutes, int[] weekdays) {
-        newAlarm(hours, minutes, true, weekdays);
+    public void onSaveBtnClick(int hours, int minutes, int[] weekdays, Sequence sequence) {
+        newAlarm(hours, minutes, true, weekdays, sequence);
 
     }
 
