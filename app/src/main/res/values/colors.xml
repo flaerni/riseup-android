@@ -6,8 +6,13 @@
     <color name="paperCard">#FBF8F1</color>
     <color name="magenta">#B74593</color>
     <color name="mustard">#FFB703</color>
+    <color name="red">#C0392B</color>
     <color name="muted">#8A857A</color>
     <color name="mist">#D9D3C6</color>
+
+    <!-- Connection indicator states -->
+    <color name="status_online">#3E7D3A</color>
+    <color name="status_offline">#C0392B</color>
 
     <!-- Semantic aliases -->
     <color name="colorBackground">@color/paper</color>

@@ -6,6 +6,10 @@
     <string name="add_alarm">Add alarm</string>
     <string name="test_light">Test light</string>
 
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnected">No server</string>
+
     <string name="repeat_on">Repeat on</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>

@@ -4,11 +4,17 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
+import android.view.animation.LinearInterpolator;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -32,6 +38,8 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     ImageButton addAlarmBtn;
     ImageButton testStuff;
     ListView alarmList;
+    View statusDot;
+    TextView statusText;
     static AlarmAdapter adapter;
     public static int currentHours;
     public static int currentMinutes;
@@ -60,18 +68,28 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
         oos.writeObject(alarm);
     }
 
+    View stopAlarmOverlay;
+    Button btnStopAlarm;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.alarm_center);
+        stopAlarmOverlay = findViewById(R.id.stopAlarmOverlay);
+        btnStopAlarm = findViewById(R.id.btnStopAlarm);
+        btnStopAlarm.setOnClickListener(v -> stopAlarm());
+        // ... (rest of onCreate)
         notificationManagerCompat = NotificationManagerCompat.from(this);
         addAlarmBtn = findViewById(R.id.addAlarm);
         addAlarmBtn.setImageResource(R.drawable.add_btn_background);
         testStuff = findViewById(R.id.testStuff);
         testStuff.setImageResource(R.drawable.light_show);
+        statusDot = findViewById(R.id.statusDot);
+        statusText = findViewById(R.id.statusText);
         alarmList = findViewById(R.id.alarmList);
         alarms = new ArrayList<>();
         adapter = new AlarmAdapter(this, alarms, new ListAdapterBtnClickListener() {
+            // ... (rest of adapter setup)
 
             //OnToggleButton after int position for which line
             @Override
@@ -133,13 +151,75 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     }
 
 
+    public void stopAlarm() {
+        stopAlarmOverlay.setVisibility(View.GONE);
+        new Thread(() -> {
+            try (Socket s = new Socket(ServerIP, Port);
+                 ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream())) {
+                oos.writeObject(5); // Stop action
+                oos.writeObject(new Alarm("0000", new int[]{0,0,0,0,0,0,0}, "dummy", false, "dummy-id"));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private void showStopOverlay() {
+        stopAlarmOverlay.setVisibility(View.VISIBLE);
+        Animation animation = new AlphaAnimation(1, 0); // Change alpha from fully visible to invisible
+        animation.setDuration(500); // duration - half a second
+        animation.setInterpolator(new LinearInterpolator()); // do not alter animation rate
+        animation.setRepeatCount(Animation.INFINITE); // Repeat animation infinitely
+        animation.setRepeatMode(Animation.REVERSE); // Reverse animation at the end so the button will fade back in
+        btnStopAlarm.startAnimation(animation);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         getCurrentAlarmsAndUpdateView();
+        // Here you might need a way to check if an alarm is currently ringing to show the overlay.
+        // For now, I'll keep it simple as requested.
+    }
+
+    /** Connection indicator states shown in the header. */
+    static final int STATUS_CONNECTING = 0;
+    static final int STATUS_CONNECTED = 1;
+    static final int STATUS_DISCONNECTED = 2;
+
+    /** Updates the header dot + label to reflect the last server contact. Safe to call off the UI thread. */
+    void setConnectionStatus(final int status) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (statusDot == null || statusText == null) return;
+                int colorRes;
+                int labelRes;
+                switch (status) {
+                    case STATUS_CONNECTED:
+                        colorRes = R.color.status_online;
+                        labelRes = R.string.status_connected;
+                        break;
+                    case STATUS_DISCONNECTED:
+                        colorRes = R.color.status_offline;
+                        labelRes = R.string.status_disconnected;
+                        break;
+                    default:
+                        colorRes = R.color.muted;
+                        labelRes = R.string.status_connecting;
+                        break;
+                }
+                int color = ContextCompat.getColor(AlarmCenter.this, colorRes);
+                statusDot.setBackgroundTintList(ColorStateList.valueOf(color));
+                statusText.setText(labelRes);
+                statusText.setTextColor(color);
+                statusText.setContentDescription(getString(labelRes));
+            }
+        });
     }
 
     void getCurrentAlarmsAndUpdateView() {
+        setConnectionStatus(STATUS_CONNECTING);
         Thread thread = new Thread() {
             @Override
             public void run() {
@@ -162,20 +242,25 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                     });
                     Log.d("*******RECEIVED:", alarms.toString());
                     s.close();
+                    setConnectionStatus(STATUS_CONNECTED);
                     this.join();
                 } catch (UnknownHostException e) {
                     e.printStackTrace();
                     Log.d("*******NOTRECEIVED:", "UNKOWNHOST");
+                    setConnectionStatus(STATUS_DISCONNECTED);
                     Toast toast = Toast.makeText(AlarmCenter.this, "host not available", Toast.LENGTH_LONG);
                 } catch (IOException e) {
                     e.printStackTrace();
                     Log.d("*******NOTRECEIVED:", "IOEXCEPT");
+                    setConnectionStatus(STATUS_DISCONNECTED);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                     Log.d("*******NOTRECEIVED: ", "INTERRUPTED");
+                    setConnectionStatus(STATUS_DISCONNECTED);
                     Toast toast = Toast.makeText(AlarmCenter.this, "Connection Interrupted", Toast.LENGTH_LONG);
                 } catch (ClassNotFoundException e) {
                     e.printStackTrace();
+                    setConnectionStatus(STATUS_DISCONNECTED);
                 }
             }
         };
@@ -303,6 +388,9 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, activityIntent, 0);
 
         Intent snoozeIntent = new Intent(this, NotificationReceiver.class);
+        // FIXME: We don't have the alarm object here easily. 
+        // For now, pass a dummy/empty alarm or null, and handle it in NotificationReceiver.
+        // Or better, pass an identifier if the server can stop by ID.
         PendingIntent actionIntent = PendingIntent.getBroadcast(this, 0, snoozeIntent, PendingIntent.FLAG_UPDATE_CURRENT);
 
         Notification notification = new NotificationCompat.Builder(this, RiseUpCall.CHANNEL_1_ID)
