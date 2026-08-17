@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stopAlarmOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#A0000000"
+    android:visibility="gone"
+    android:clickable="true"
+    android:focusable="true">
+
+    <Button
+        android:id="@+id/btnStopAlarm"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_gravity="center"
+        android:text="STOP"
+        android:textSize="32sp"
+        android:textColor="@color/paper"
+        android:background="@drawable/bg_stop_button" />
+        
+</FrameLayout>

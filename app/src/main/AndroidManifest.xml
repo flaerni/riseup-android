@@ -3,6 +3,9 @@
     package="com.loris.riseup">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application
         android:name=".RiseUpCall"
         android:allowBackup="true"
@@ -23,6 +26,8 @@
         <activity android:name=".AlarmCenter" />
 
         <receiver android:name=".NotificationReceiver" />
+        <receiver android:name=".LocalAlarmReceiver" />
+        <receiver android:name=".CancelAlarmReceiver" />
     </application>
 
 </manifest>

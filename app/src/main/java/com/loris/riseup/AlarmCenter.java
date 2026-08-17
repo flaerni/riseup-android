@@ -291,7 +291,9 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
         System.out.println("entryNewAlarm");
 
         final String finTimString = formatWireTime(hour, minutes);
-
+        
+        // Schedule local notification/overlay
+        scheduleLocalAlarm(hour, minutes);
 
         Thread thread = new Thread() {
             @Override
@@ -323,6 +325,25 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
 
         thread.start();
 
+    }
+
+    private void scheduleLocalAlarm(int hour, int minutes) {
+        android.app.AlarmManager alarmManager = (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(this, LocalAlarmReceiver.class);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        calendar.set(java.util.Calendar.HOUR_OF_DAY, hour);
+        calendar.set(java.util.Calendar.MINUTE, minutes);
+        calendar.set(java.util.Calendar.SECOND, 0);
+
+        if (calendar.before(java.util.Calendar.getInstance())) {
+            calendar.add(java.util.Calendar.DATE, 1);
+        }
+
+        if (alarmManager != null) {
+            alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+        }
     }
 
     public void deleteAlarm(Alarm a) {
