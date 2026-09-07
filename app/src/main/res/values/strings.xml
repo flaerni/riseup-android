@@ -32,4 +32,16 @@
     <string name="sequence_editor_title">Light sequence</string>
     <string name="add_keyframe">Add keyframe</string>
     <string name="remove_keyframe">Remove keyframe</string>
+
+    <string name="night_light">Night light</string>
+    <string name="night_light_toggle">Toggle night light</string>
+    <string name="night_light_settings">Night light settings</string>
+    <string name="night_light_settings_title">Night Light</string>
+
+    <string name="color_picker_title">Color &amp; Brightness</string>
+    <string name="edit_curve_label">Edit curve</string>
+    <string name="curve_brightness">Brightness</string>
+    <string name="curve_saturation">Saturation</string>
+    <string name="segment_easing_label">Segment easing</string>
+    <string name="brightness_percent">Brightness: %1$d%%</string>
 </resources>

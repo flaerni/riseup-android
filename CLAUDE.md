@@ -51,15 +51,17 @@ documented by `WeekdayEncodingTest`.
 
 ### UI flow
 - `MainActivity` — splash screen, delays 1s then launches `AlarmCenter`.
-- `AlarmCenter` — main activity; owns the static `alarms` list and `AlarmAdapter`; all server calls originate here (`getCurrentAlarmsAndUpdateView`, `newAlarm`, `deleteAlarm`, toggle-active, `showOff`).
+- `AlarmCenter` — main activity; owns the static `alarms` list and `AlarmAdapter`; all server calls originate here (`getCurrentAlarmsAndUpdateView`, `newAlarm`, `deleteAlarm`, toggle-active, `showOff`, `toggleNightLight`, `setNightLightSettings`).
 - `AlarmAdapter` (`ArrayAdapter<Alarm>`) — renders `alarm_object.xml` rows; wires the toggle button through `ListAdapterBtnClickListener` and a tap-to-edit text area through `ListAdapterTxtClickListener`.
 - `AlarmCreatorFragment` (`DialogFragment`) — create/edit dialog (`alarm_creator_alert.xml`); reports back to the hosting activity via the `TimePickerListener` (save) and `TimePickerChangeListener` (delete/replace-on-edit) interfaces, which `AlarmCenter` implements.
+- `NightLightSettingsFragment` (`DialogFragment`) — configure hue, saturation, and brightness for the server night light mode (`dialog_night_light_settings.xml`).
 - `RiseUpCall` (`Application` subclass) — creates the two notification channels (`CHANNEL_1_ID` high-importance "sunrise in progress", `CHANNEL_2_ID` low-importance) on API 26+.
 - `NotificationReceiver` (`BroadcastReceiver`) — wired as the action target on the "sunrise in progress" notification (`AlarmCenter.showOff`); currently a stub, intended to stop the alarm from the notification action.
 
 ### Editing an existing alarm
-There's no dedicated "update" server action for full edits: `AlarmCreatorFragment.onClick` (save) and the edit-entry path in `AlarmCenter` both end up calling `deleteAlarm(oldAlarm)` followed by `newAlarm(...)` (action 1 then action 4) rather than a single update call. Action code 2 is reserved for the active/inactive toggle only.
+There's no dedicated "update" server action for full edits: `AlarmCreatorFragment.onClick` (save) and the edit-entry path in `AlarmCenter` both end up calling `deleteAlarm(oldAlarm)` followed by `newAlarm(...)` (action 1 then action 4) rather than a single update call. Action code 2 is reserved for the active/inactive toggle only. Night Light uses action code 7 (toggle) and action code 8 (set `NightLightSettings`).
 
 ## Tests
 
-`app/src/test` covers `Alarm` equality/compareTo (id-based), the weekday-index contract, and round-trip Java serialization (guarding against accidental changes to `serialVersionUID` or field shape that would break the wire protocol with the server). There is no test double for the socket/`AlarmCenter` networking code.
+`app/src/test` covers `Alarm` equality/compareTo (id-based), `NightLightSettings`, the weekday-index contract, and round-trip Java serialization (guarding against accidental changes to `serialVersionUID` or field shape that would break the wire protocol with the server). There is no test double for the socket/`AlarmCenter` networking code.
+

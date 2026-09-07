@@ -7,48 +7,38 @@
     android:orientation="vertical"
     android:padding="22dp">
 
+    <TextView
+        android:id="@+id/colorPickerTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="@string/color_picker_title"
+        android:textAppearance="@style/TextAppearance.RiseUp.HeaderTitle" />
+
     <View
         android:id="@+id/colorPreviewSwatch"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginBottom="16dp" />
+        android:layout_height="48dp"
+        android:layout_marginBottom="12dp" />
 
     <LinearLayout
         android:id="@+id/paletteSwatchRow"
         android:layout_width="match_parent"
         android:layout_height="36dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="14dp"
         android:orientation="horizontal" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/hue_label"
-        android:textAppearance="@style/TextAppearance.RiseUp.Caption" />
-
-    <SeekBar
-        android:id="@+id/hueSeekBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="360" />
+    <com.loris.riseup.ColorWheelView
+        android:id="@+id/colorWheelView"
+        android:layout_width="190dp"
+        android:layout_height="190dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="14dp" />
 
     <TextView
+        android:id="@+id/brightnessLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/saturation_label"
-        android:textAppearance="@style/TextAppearance.RiseUp.Caption" />
-
-    <SeekBar
-        android:id="@+id/saturationSeekBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:text="@string/brightness_label"
         android:textAppearance="@style/TextAppearance.RiseUp.Caption" />
 
@@ -56,12 +46,13 @@
         android:id="@+id/brightnessSeekBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:max="100" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="22dp"
+        android:layout_marginTop="20dp"
         android:orientation="horizontal">
 
         <Button

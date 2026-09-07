@@ -9,16 +9,15 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 /**
- * Hand-rolled hue/saturation/brightness picker (three sliders, not a 2D square) so brightness
- * reads as its own authored, curve-able value rather than a corner of a picker — see the
- * "Custom light sequences" plan notes. Uses android.graphics.Color's HSV helpers purely for
- * this picker's own live preview; the sequence engine's actual output uses the duplicated
- * HsvRgb class so the preview strip matches the server bit-for-bit.
+ * Keyframe color and brightness editor dialog.
+ * Provides a full-contrast circular HSV color wheel for picking Hue and Saturation,
+ * paired with a separate Brightness slider control.
  */
 public class ColorBrightnessPickerDialog extends DialogFragment {
 
@@ -27,8 +26,9 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
     private static final String ARG_BRIGHTNESS = "brightness";
 
     private static final int[] PALETTE_SWATCHES = {
-            Color.parseColor("#B74593"), // magenta
             Color.parseColor("#FFB703"), // mustard
+            Color.parseColor("#B74593"), // magenta
+            Color.parseColor("#C0392B"), // red
             Color.parseColor("#141414"), // ink
             Color.parseColor("#8A857A"), // muted
             Color.parseColor("#D9D3C6"), // mist
@@ -41,8 +41,8 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
 
     private OnColorBrightnessPickedListener listener;
     private View previewSwatch;
-    private SeekBar hueSeekBar;
-    private SeekBar saturationSeekBar;
+    private ColorWheelView colorWheelView;
+    private TextView brightnessLabel;
     private SeekBar brightnessSeekBar;
 
     public ColorBrightnessPickerDialog() { // empty constructor needed
@@ -72,18 +72,24 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         previewSwatch = view.findViewById(R.id.colorPreviewSwatch);
-        hueSeekBar = view.findViewById(R.id.hueSeekBar);
-        saturationSeekBar = view.findViewById(R.id.saturationSeekBar);
+        colorWheelView = view.findViewById(R.id.colorWheelView);
+        brightnessLabel = view.findViewById(R.id.brightnessLabel);
         brightnessSeekBar = view.findViewById(R.id.brightnessSeekBar);
 
         Bundle args = getArguments();
-        hueSeekBar.setProgress(Math.round(args.getFloat(ARG_HUE, 0f)));
-        saturationSeekBar.setProgress(Math.round(args.getFloat(ARG_SATURATION, 1f) * 100));
-        brightnessSeekBar.setProgress(Math.round(args.getFloat(ARG_BRIGHTNESS, 1f) * 100));
+        float initialHue = args != null ? args.getFloat(ARG_HUE, 0f) : 0f;
+        float initialSaturation = args != null ? args.getFloat(ARG_SATURATION, 1f) : 1f;
+        float initialBrightness = args != null ? args.getFloat(ARG_BRIGHTNESS, 1f) : 1f;
 
-        SeekBar.OnSeekBarChangeListener updatePreview = new SeekBar.OnSeekBarChangeListener() {
+        colorWheelView.setColor(initialHue, initialSaturation);
+        brightnessSeekBar.setProgress(Math.round(initialBrightness * 100f));
+
+        colorWheelView.setOnColorChangedListener((hue, saturation) -> updatePreviewSwatch());
+
+        brightnessSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateBrightnessLabel();
                 updatePreviewSwatch();
             }
 
@@ -94,14 +100,12 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
             }
-        };
-        hueSeekBar.setOnSeekBarChangeListener(updatePreview);
-        saturationSeekBar.setOnSeekBarChangeListener(updatePreview);
-        brightnessSeekBar.setOnSeekBarChangeListener(updatePreview);
+        });
 
         LinearLayout paletteRow = view.findViewById(R.id.paletteSwatchRow);
         buildPaletteSwatches(paletteRow);
 
+        updateBrightnessLabel();
         updatePreviewSwatch();
 
         Button saveButton = view.findViewById(R.id.colorPickerSaveButton);
@@ -116,6 +120,7 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
     }
 
     private void buildPaletteSwatches(LinearLayout paletteRow) {
+        if (getContext() == null || paletteRow == null) return;
         int swatchSizePx = (int) (32 * getResources().getDisplayMetrics().density);
         int marginPx = (int) (8 * getResources().getDisplayMetrics().density);
         for (int color : PALETTE_SWATCHES) {
@@ -127,16 +132,23 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
             swatch.setOnClickListener(v -> {
                 float[] hsv = new float[3];
                 Color.colorToHSV(color, hsv);
-                hueSeekBar.setProgress(Math.round(hsv[0]));
-                saturationSeekBar.setProgress(Math.round(hsv[1] * 100));
+                colorWheelView.setColor(hsv[0], hsv[1]);
                 brightnessSeekBar.setProgress(Math.round(hsv[2] * 100));
+                updateBrightnessLabel();
                 updatePreviewSwatch();
             });
             paletteRow.addView(swatch);
         }
     }
 
+    private void updateBrightnessLabel() {
+        if (brightnessLabel != null && isAdded()) {
+            brightnessLabel.setText(getString(R.string.brightness_percent, brightnessSeekBar.getProgress()));
+        }
+    }
+
     private void updatePreviewSwatch() {
+        if (previewSwatch == null || getContext() == null) return;
         int[] rgb = HsvRgb.toRgb(getHue(), getSaturation(), getBrightness());
         int color = 0xFF000000 | (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
         previewSwatch.setBackground(roundedSwatchDrawable(color));
@@ -147,18 +159,19 @@ public class ColorBrightnessPickerDialog extends DialogFragment {
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setCornerRadius(8 * getResources().getDisplayMetrics().density);
         drawable.setColor(color);
+        drawable.setStroke((int) (1.5f * getResources().getDisplayMetrics().density), Color.parseColor("#141414"));
         return drawable;
     }
 
-    private float getHue() {
-        return hueSeekBar.getProgress();
+    public float getHue() {
+        return colorWheelView != null ? colorWheelView.getHue() : 0f;
     }
 
-    private float getSaturation() {
-        return saturationSeekBar.getProgress() / 100f;
+    public float getSaturation() {
+        return colorWheelView != null ? colorWheelView.getSaturation() : 1f;
     }
 
-    private float getBrightness() {
-        return brightnessSeekBar.getProgress() / 100f;
+    public float getBrightness() {
+        return brightnessSeekBar != null ? brightnessSeekBar.getProgress() / 100f : 1f;
     }
 }

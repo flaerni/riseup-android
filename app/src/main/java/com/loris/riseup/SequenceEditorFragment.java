@@ -5,6 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -14,8 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Full sequence editor dialog: composes SequenceTimelineView (stops + gradient preview),
- * BezierEditorView (per-segment easing), and ColorBrightnessPickerDialog (per-keyframe color).
+ * Full sequence editor dialog: composes SequenceTimelineView (progression chart + full-contrast
+ * gradient preview), BezierEditorView (per-segment easing), and ColorBrightnessPickerDialog
+ * (full-contrast color wheel + separate brightness slider).
  * Works on a mutable in-memory copy of the keyframe list; nothing is written back to the
  * caller until Save is pressed.
  */
@@ -34,6 +37,7 @@ public class SequenceEditorFragment extends DialogFragment {
 
     private SequenceTimelineView timelineView;
     private BezierEditorView bezierEditorView;
+    private TextView easingLabel;
 
     private OnSequenceSavedListener listener;
 
@@ -69,6 +73,18 @@ public class SequenceEditorFragment extends DialogFragment {
 
         timelineView = view.findViewById(R.id.sequenceTimelineView);
         bezierEditorView = view.findViewById(R.id.bezierEditorView);
+        easingLabel = view.findViewById(R.id.easingLabel);
+
+        RadioGroup curveToggleGroup = view.findViewById(R.id.curveToggleGroup);
+        if (curveToggleGroup != null) {
+            curveToggleGroup.setOnCheckedChangeListener((group, checkedId) -> {
+                if (checkedId == R.id.curveToggleBrightness) {
+                    timelineView.setCurveMode(SequenceTimelineView.CurveMode.BRIGHTNESS);
+                } else if (checkedId == R.id.curveToggleSaturation) {
+                    timelineView.setCurveMode(SequenceTimelineView.CurveMode.SATURATION);
+                }
+            });
+        }
 
         timelineView.setKeyframes(workingKeyframes);
         timelineView.setOnKeyframeTappedListener(index -> {
@@ -90,6 +106,9 @@ public class SequenceEditorFragment extends DialogFragment {
             bezierEditorView.setEasing(segmentStart.getEaseX1(), segmentStart.getEaseY1(),
                     segmentStart.getEaseX2(), segmentStart.getEaseY2());
             bezierEditorView.setVisibility(View.VISIBLE);
+            if (easingLabel != null) {
+                easingLabel.setVisibility(View.VISIBLE);
+            }
         });
 
         bezierEditorView.setOnEasingChangedListener((x1, y1, x2, y2) -> {
@@ -145,6 +164,9 @@ public class SequenceEditorFragment extends DialogFragment {
         selectedKeyframeIndex = -1;
         selectedSegmentIndex = -1;
         bezierEditorView.setVisibility(View.GONE);
+        if (easingLabel != null) {
+            easingLabel.setVisibility(View.GONE);
+        }
         timelineView.invalidate();
     }
 

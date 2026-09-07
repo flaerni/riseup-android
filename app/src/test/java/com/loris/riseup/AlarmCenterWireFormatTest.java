@@ -66,4 +66,30 @@ public class AlarmCenterWireFormatTest {
         assertEquals(alarm.getId(), restored.getId());
         assertEquals(alarm.getTime(), restored.getTime());
     }
+
+    @Test
+    public void writeAction_writesNightLightToggleActionCode7() throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(bytes);
+        AlarmCenter.writeAction(oos, 7);
+
+        ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()));
+        assertEquals(7, ois.readObject());
+    }
+
+    @Test
+    public void writeActionWithNightLightSettings_writesActionCode8ThenSettings() throws Exception {
+        NightLightSettings settings = new NightLightSettings(35.5f, 0.85f, 0.25f);
+
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(bytes);
+        AlarmCenter.writeActionWithNightLightSettings(oos, 8, settings);
+
+        ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()));
+        assertEquals(8, ois.readObject());
+        NightLightSettings restored = (NightLightSettings) ois.readObject();
+        assertEquals(settings.getHue(), restored.getHue(), 0.001f);
+        assertEquals(settings.getSaturation(), restored.getSaturation(), 0.001f);
+        assertEquals(settings.getBrightness(), restored.getBrightness(), 0.001f);
+    }
 }

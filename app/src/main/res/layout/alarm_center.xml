@@ -96,19 +96,39 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <ImageButton
-        android:id="@+id/testStuff"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+    <LinearLayout
+        android:id="@+id/rightControls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="26dp"
-        android:background="@drawable/bg_fab_test"
-        android:contentDescription="@string/test_light"
-        android:onClick="showOff"
-        android:padding="11dp"
-        android:scaleType="fitCenter"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnNightLight"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_fab_test"
+            android:contentDescription="@string/night_light"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_night_light" />
+
+        <ImageButton
+            android:id="@+id/testStuff"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_fab_test"
+            android:contentDescription="@string/test_light"
+            android:onClick="showOff"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/light_show" />
+    </LinearLayout>
 
     <include layout="@layout/stop_alarm_overlay" />
 

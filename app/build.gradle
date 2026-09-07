@@ -2,7 +2,6 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 29
-    buildToolsVersion "29.0.3"
 
     defaultConfig {
         applicationId "com.loris.riseup"
@@ -10,6 +9,7 @@ android {
         targetSdkVersion 29
         versionCode 1
         versionName "1.0"
+        namespace 'com.loris.riseup'
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -7,8 +7,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.SoundEffectConstants;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.animation.AlphaAnimation;
 import android.view.animation.Animation;
 import android.view.animation.LinearInterpolator;
@@ -38,6 +44,7 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     private volatile static ArrayList<Alarm> alarms = new ArrayList<>();
     ImageButton addAlarmBtn;
     ImageButton testStuff;
+    ImageButton btnNightLight;
     ListView alarmList;
     View statusDot;
     TextView statusText;
@@ -45,6 +52,14 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
     public static int currentHours;
     public static int currentMinutes;
     public static int[] weekdays = new int[]{1, 1, 1, 1, 1, 1, 1};
+
+    static final String PREFS_NAME = "RiseUpPrefs";
+    static final String PREF_NL_HUE = "night_light_hue";
+    static final String PREF_NL_SATURATION = "night_light_saturation";
+    static final String PREF_NL_BRIGHTNESS = "night_light_brightness";
+    static final float DEFAULT_NL_HUE = 30f;
+    static final float DEFAULT_NL_SATURATION = 0.9f;
+    static final float DEFAULT_NL_BRIGHTNESS = 0.2f;
 
     private NotificationManagerCompat notificationManagerCompat;
 
@@ -58,15 +73,24 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
         return timestring;
     }
 
-    /** Writes an action code with no payload, e.g. list (0) or test-lights (3). */
+    /** Writes an action code with no payload, e.g. list (0), test-lights (3), or toggle night light (7). */
     static void writeAction(ObjectOutputStream oos, int actionCode) throws IOException {
         oos.writeObject(actionCode);
+        oos.flush();
     }
 
     /** Writes an action code followed by its Alarm payload, e.g. toggle (2), delete (1), create (4). */
     static void writeActionWithAlarm(ObjectOutputStream oos, int actionCode, Alarm alarm) throws IOException {
         oos.writeObject(actionCode);
         oos.writeObject(alarm);
+        oos.flush();
+    }
+
+    /** Writes an action code followed by its NightLightSettings payload, e.g. set night light settings (8). */
+    static void writeActionWithNightLightSettings(ObjectOutputStream oos, int actionCode, NightLightSettings settings) throws IOException {
+        oos.writeObject(actionCode);
+        oos.writeObject(settings);
+        oos.flush();
     }
 
     View stopAlarmOverlay;
@@ -85,6 +109,11 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
         addAlarmBtn.setImageResource(R.drawable.add_btn_background);
         testStuff = findViewById(R.id.testStuff);
         testStuff.setImageResource(R.drawable.light_show);
+        btnNightLight = findViewById(R.id.btnNightLight);
+        if (btnNightLight != null) {
+            btnNightLight.setImageResource(R.drawable.ic_night_light);
+            setupNightLightButton(btnNightLight);
+        }
         statusDot = findViewById(R.id.statusDot);
         statusText = findViewById(R.id.statusText);
         alarmList = findViewById(R.id.alarmList);
@@ -426,6 +455,142 @@ public class AlarmCenter extends AppCompatActivity implements AlarmCreatorFragme
                 .addAction(R.mipmap.ic_launcher, "Turn Lights Off", actionIntent)
                 .build();
         notificationManagerCompat.notify(1, notification);
+    }
+
+    private void setupNightLightButton(ImageButton button) {
+        Handler longPressHandler = new Handler(Looper.getMainLooper());
+        final boolean[] isLongPress = new boolean[]{false};
+        final float[] startCoordinates = new float[2];
+        final int LONG_PRESS_TIMEOUT_MS = 1000;
+
+        Runnable longPressRunnable = () -> {
+            isLongPress[0] = true;
+            button.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            openNightLightSettings(button);
+        };
+
+        button.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    isLongPress[0] = false;
+                    startCoordinates[0] = event.getX();
+                    startCoordinates[1] = event.getY();
+                    v.setPressed(true);
+                    longPressHandler.postDelayed(longPressRunnable, LONG_PRESS_TIMEOUT_MS);
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = Math.abs(event.getX() - startCoordinates[0]);
+                    float dy = Math.abs(event.getY() - startCoordinates[1]);
+                    int slop = ViewConfiguration.get(v.getContext()).getScaledTouchSlop();
+                    if (dx > slop || dy > slop) {
+                        longPressHandler.removeCallbacks(longPressRunnable);
+                        v.setPressed(false);
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    v.setPressed(false);
+                    longPressHandler.removeCallbacks(longPressRunnable);
+                    if (!isLongPress[0]) {
+                        v.playSoundEffect(SoundEffectConstants.CLICK);
+                        toggleNightLight();
+                    }
+                    return true;
+                case MotionEvent.ACTION_CANCEL:
+                    v.setPressed(false);
+                    longPressHandler.removeCallbacks(longPressRunnable);
+                    return true;
+            }
+            return false;
+        });
+    }
+
+    public void toggleNightLight(View view) {
+        toggleNightLight();
+    }
+
+    public void toggleNightLight() {
+        Thread thread = new Thread() {
+            @Override
+            public void run() {
+                try {
+                    Socket s = new Socket(ServerIP, Port);
+                    ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+                    writeAction(oos, 7);
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+
+                    s.close();
+                    System.out.println("NowJoin");
+
+                    this.join();
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+
+        thread.start();
+    }
+
+    public void openNightLightSettings(View view) {
+        NightLightSettings current = loadNightLightSettings();
+        NightLightSettingsFragment fragment = NightLightSettingsFragment.newInstance(current);
+        fragment.setOnNightLightSettingsSavedListener(settings -> {
+            saveNightLightSettingsLocally(settings);
+            updateNightLightSettings(settings);
+        });
+        fragment.show(getSupportFragmentManager(), "fragment_night_light_settings");
+    }
+
+    public void updateNightLightSettings(NightLightSettings settings) {
+        setNightLightSettings(settings);
+    }
+
+    public void setNightLightSettings(NightLightSettings settings) {
+        Thread thread = new Thread() {
+            @Override
+            public void run() {
+                try {
+                    Socket s = new Socket(ServerIP, Port);
+                    ObjectOutputStream oos = new ObjectOutputStream(s.getOutputStream());
+                    writeActionWithNightLightSettings(oos, 8, settings);
+                    try {
+                        Thread.sleep(500);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+
+                    s.close();
+                    System.out.println("NowJoin");
+
+                    this.join();
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+
+        thread.start();
+    }
+
+    NightLightSettings loadNightLightSettings() {
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        float hue = prefs.getFloat(PREF_NL_HUE, DEFAULT_NL_HUE);
+        float sat = prefs.getFloat(PREF_NL_SATURATION, DEFAULT_NL_SATURATION);
+        float bri = prefs.getFloat(PREF_NL_BRIGHTNESS, DEFAULT_NL_BRIGHTNESS);
+        return new NightLightSettings(hue, sat, bri);
+    }
+
+    void saveNightLightSettingsLocally(NightLightSettings settings) {
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        prefs.edit()
+                .putFloat(PREF_NL_HUE, settings.getHue())
+                .putFloat(PREF_NL_SATURATION, settings.getSaturation())
+                .putFloat(PREF_NL_BRIGHTNESS, settings.getBrightness())
+                .apply();
     }
 
     @Override
